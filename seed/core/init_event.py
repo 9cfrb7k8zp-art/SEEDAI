@@ -5,8 +5,8 @@
 # SEED MODULE: Identity Core
 # COMPONENT: Initialization Event / Genesis Record
 #
-# VERSION: 7.0.0
-# STATUS: AUTHORITATIVE / RUNTIME-INTEGRATED
+# VERSION: 7.0.2
+# STATUS: AUTHORITATIVE / RUNTIME-INTEGRATED / AFM-V3/QOS-BRIDGED
 # PLATFORM: Cross-platform
 #
 # RESPONSIBILITY:
@@ -513,6 +513,48 @@ class SeedInitEvent:
             )
             self.ai_model_oracle = None
             self.ai_input_weights = {}
+
+        # AFM V3 recovered lineage is attached as a read-only adapter.
+        # Legacy AFM runtime code and SDK processors remain non-authoritative.
+        self.afm_bootstrap_report = {}
+        try:
+            from seed.core.afm.afm_bootstrap_adapter import AFMBootstrapAdapter
+            self.afm_bootstrap_report = AFMBootstrapAdapter().snapshot()
+        except Exception as exc:
+            logger.warning("[SeedInitEvent] AFM bootstrap adapter unavailable | error=%s", exc)
+        self.afm_v3_bridge = None
+        self.afm_v3_manifest = {}
+        self.afm_v3_registered_count = 0
+        try:
+            from seed.core.afm.afm_v3_bridge import AFMV3Bridge
+            self.afm_v3_bridge = AFMV3Bridge()
+            self.afm_v3_manifest = {
+                "version": self.afm_v3_bridge.VERSION,
+                "components": self.afm_v3_bridge.inventory(),
+                "growth_cycle": list(self.afm_v3_bridge.growth_cycle()),
+                "authority": "adapter-only",
+                "command_authority": "QbitDialer",
+            }
+            if self.registry is not None:
+                self.afm_v3_registered_count = self.afm_v3_bridge.register_with_seed(self.registry)
+        except Exception as exc:
+            logger.warning("[SeedInitEvent] AFM V3 bridge unavailable | error=%s", exc)
+
+        # QOS heritage is observed through an adapter. The legacy QOS loader
+        # is never executed from SEED and cannot create a second runtime.
+        self.qos_heritage_adapter = None
+        self.qos_heritage_snapshot = {}
+        try:
+            from seed.core.qos.qos_heritage_adapter import QOSHeritageAdapter
+            self.qos_heritage_adapter = QOSHeritageAdapter(
+                event_bus=self.event_bus,
+                dialer=self.qbit_dialer,
+            )
+            self.qos_heritage_snapshot = self.qos_heritage_adapter.snapshot()
+            self.qos_heritage_snapshot["seed_qbit_context"] = self.qos_heritage_adapter.seed_qbit_context()
+            self.qos_heritage_adapter.publish(self.qos_heritage_snapshot)
+        except Exception as exc:
+            logger.warning("[SeedInitEvent] QOS heritage adapter unavailable | error=%s", exc)
 
         # --------------------------------------------------------------
         # Orchestrator
@@ -1928,6 +1970,20 @@ class SeedInitEvent:
             setattr(core, "ai_tool_status", dict(self.ai_tool_status))
             setattr(core, "ai_model_oracle", getattr(self, "ai_model_oracle", None))
             setattr(core, "ai_input_weights", dict(self.ai_input_weights))
+            setattr(core, "afm_v3_bridge", getattr(self, "afm_v3_bridge", None))
+            setattr(core, "afm_v3_manifest", dict(getattr(self, "afm_v3_manifest", {}) or {}))
+            setattr(core, "qos_heritage_adapter", getattr(self, "qos_heritage_adapter", None))
+            setattr(core, "qos_heritage_snapshot", dict(getattr(self, "qos_heritage_snapshot", {}) or {}))
+            setattr(core, "afm_bootstrap_report", dict(getattr(self, "afm_bootstrap_report", {}) or {}))
+
+            qos_adapter = getattr(self, "qos_heritage_adapter", None)
+            if qos_adapter is not None:
+                qos_adapter.bind(event_bus=runtime_tools.get("event_bus") or self.event_bus,
+                                 dialer=runtime_tools.get("qbit_dialer") or self.qbit_dialer)
+
+            bind_afm = getattr(core, "bind_afm_v3", None)
+            if callable(bind_afm) and getattr(self, "afm_v3_bridge", None) is not None:
+                bind_afm(self.afm_v3_bridge)
 
             bind_weights = getattr(core, "bind_ai_input_weights", None)
             if callable(bind_weights):
@@ -1938,8 +1994,17 @@ class SeedInitEvent:
 
             dialer = runtime_tools.get("qbit_dialer") or self.qbit_dialer
             if dialer is not None:
-                setattr(dialer, "ai_model_oracle", getattr(self, "ai_model_oracle", None))
-                setattr(dialer, "ai_input_weights", dict(self.ai_input_weights))
+                binder = getattr(dialer, "bind_seed_intelligence", None)
+                if callable(binder):
+                    binder(
+                        ai_model_oracle=getattr(self, "ai_model_oracle", None),
+                        ai_input_weights=dict(self.ai_input_weights),
+                        afm_v3_bridge=getattr(self, "afm_v3_bridge", None),
+                    )
+                else:
+                    setattr(dialer, "ai_model_oracle", getattr(self, "ai_model_oracle", None))
+                    setattr(dialer, "ai_input_weights", dict(self.ai_input_weights))
+                    setattr(dialer, "afm_v3_bridge", getattr(self, "afm_v3_bridge", None))
         except Exception as exc:
             logger.debug("[SeedInitEvent] Core AI binding failed | error=%s", exc)
         return True

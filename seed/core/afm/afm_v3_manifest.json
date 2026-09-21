@@ -1,0 +1,189 @@
+{
+  "version": "3.1.0",
+  "source_root": "C:\\AFM",
+  "snapshot_root": "C:\\SEED_ROOT\\seed\\legacy\\afm_v3",
+  "growth_cycle": [
+    "observe",
+    "analyze",
+    "propose",
+    "validate",
+    "checkpoint",
+    "promote",
+    "measure",
+    "learn",
+    "store"
+  ],
+  "components": [
+    {
+      "key": "identity_core",
+      "source": "core/identity_core.json",
+      "role": "identity/provenance",
+      "target": "Identity",
+      "status": "blueprint",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 862
+    },
+    {
+      "key": "mother_manifest",
+      "source": "core/mother_manifest.json",
+      "role": "governance/provenance",
+      "target": "Security + Identity",
+      "status": "blueprint",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 854
+    },
+    {
+      "key": "growth_cycle",
+      "source": "core/growth_cycle.json",
+      "role": "growth lifecycle",
+      "target": "Cognition + Memory",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 888
+    },
+    {
+      "key": "oracle_core",
+      "source": "modules/afm_core_oracle.py",
+      "role": "oracle/model coordination",
+      "target": "Cognition",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 3862
+    },
+    {
+      "key": "oracle_qcore",
+      "source": "modules/afm_oracle_qcore.py",
+      "role": "oracle/qbit bridge",
+      "target": "Qbit + Cognition",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 5421
+    },
+    {
+      "key": "oracle_qbridge",
+      "source": "modules/afm_oracle_qbridge.py",
+      "role": "oracle external bridge",
+      "target": "Registry + Nodes",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 6070
+    },
+    {
+      "key": "core_nexus",
+      "source": "modules/afm_core_nexus.py",
+      "role": "system integration",
+      "target": "Registry <-> Nodes",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 7524
+    },
+    {
+      "key": "oracle_sdk",
+      "source": "modules/oracle_sdk.py",
+      "role": "SDK config discovery",
+      "target": "Registry + Tools",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 4611
+    },
+    {
+      "key": "ext_sdk",
+      "source": "modules/afm_ext_sdk.py",
+      "role": "external SDK config typing",
+      "target": "Registry + Tools",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 4843
+    },
+    {
+      "key": "local_model_oracle",
+      "source": "modules/local_model_oracle.py",
+      "role": "local model provider",
+      "target": "Cognition",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 1562
+    },
+    {
+      "key": "model_artifact",
+      "source": "model.pkl",
+      "role": "serialized ML artifact",
+      "target": "Learning",
+      "status": "blueprint",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 176067
+    },
+    {
+      "key": "afm_bootstrap",
+      "source": "afm_bootstrap.py",
+      "role": "bootstrap/discovery",
+      "target": "Identity + Registry + Cognition",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 4345
+    },
+    {
+      "key": "qbit_map",
+      "source": "QOS/configs/qbit_map.json",
+      "role": "Qbit state/config lineage",
+      "target": "Qbit + Track",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 279
+    },
+    {
+      "key": "qcomm_config",
+      "source": "QOS/configs/QCOMM_CONFIG.json",
+      "role": "communications/router lineage",
+      "target": "Registry + Nodes + Dialer",
+      "status": "adapter",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 341
+    },
+    {
+      "key": "resonance_dialer",
+      "source": "modules/resonance_dialer.py",
+      "role": "legacy resonance input",
+      "target": "Qbit + Cognition",
+      "status": "blueprint",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 6762
+    },
+    {
+      "key": "oracle_qbridge_updated",
+      "source": "modules/afm_oracle_qbridge_updated.py",
+      "role": "legacy Oracle module graph",
+      "target": "Cognition + Registry",
+      "status": "blueprint",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 13465
+    },
+    {
+      "key": "guardian_check",
+      "source": "QOS/../monitor/guardian_check.ps1",
+      "role": "legacy health/recovery supervision",
+      "target": "Security + Recovery",
+      "status": "blueprint",
+      "authority": "adapter-only",
+      "exists": true,
+      "size": 3395
+    }
+  ],
+  "rule": "legacy AFM code never becomes a second SEED authority"
+}
