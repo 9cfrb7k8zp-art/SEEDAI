@@ -1975,6 +1975,8 @@ class SeedInitEvent:
             setattr(core, "qos_heritage_adapter", getattr(self, "qos_heritage_adapter", None))
             setattr(core, "qos_heritage_snapshot", dict(getattr(self, "qos_heritage_snapshot", {}) or {}))
             setattr(core, "afm_bootstrap_report", dict(getattr(self, "afm_bootstrap_report", {}) or {}))
+            setattr(core, "afm_core_bridge", getattr(self, "afm_core_bridge", None))
+            setattr(core, "afm_core_snapshot", dict(getattr(self, "afm_core_snapshot", {}) or {}))
 
             qos_adapter = getattr(self, "qos_heritage_adapter", None)
             if qos_adapter is not None:

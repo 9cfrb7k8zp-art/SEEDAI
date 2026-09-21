@@ -68,6 +68,8 @@ class AFMV3Bridge:
                       "legacy Oracle module graph", "Cognition + Registry", "blueprint"),
         AFMComponent("guardian_check", "QOS/../monitor/guardian_check.ps1",
                       "legacy health/recovery supervision", "Security + Recovery", "blueprint"),
+        AFMComponent("afm_core_bridge", "core/meta_engine.py + core/network_connect.py",
+                      "AFM core I/O, growth, identity, network lineage", "SEED Core", "adapter"),
     )
     @classmethod
     def inventory(cls) -> list[dict[str, Any]]:
