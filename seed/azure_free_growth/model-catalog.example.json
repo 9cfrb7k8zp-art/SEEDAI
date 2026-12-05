@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "eden_id": "eden-01",
+  "models": [
+    {
+      "model_id": "qwen2.5-local",
+      "provider": "local",
+      "execution_location": "owner-pc",
+      "container_app_required": false,
+      "deployment_role": "registered-model-node",
+      "credentials_reference": "owner-pc-local-model-config",
+      "initial_status": "registry-only"
+    },
+    {
+      "model_id": "openai-api-adapter",
+      "provider": "OpenAI",
+      "execution_location": "remote-api",
+      "container_app_required": true,
+      "deployment_role": "model-api-adapter-only",
+      "credentials_reference": "server-side-secret-store",
+      "initial_status": "adapter-image-required"
+    },
+    {
+      "model_id": "nuance-mira-adapter",
+      "provider": "Nuance Labs",
+      "execution_location": "remote-api",
+      "container_app_required": true,
+      "deployment_role": "voice-session-adapter-only",
+      "credentials_reference": "server-side-secret-store",
+      "initial_status": "adapter-image-required"
+    }
+  ]
+}

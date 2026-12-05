@@ -7,6 +7,8 @@ stages:
   jobs:
   - deployment: Validate_SEED_Agent
     displayName: Validate SEED owner PC agent
+    pool:
+      name: Default
     environment:
       name: SEED
       resourceType: virtualMachine

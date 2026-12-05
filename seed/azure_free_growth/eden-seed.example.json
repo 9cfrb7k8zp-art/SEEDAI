@@ -1,0 +1,30 @@
+{
+  "eden_id": "eden-01",
+  "eden_name": "SEED Primary Eden",
+  "database_account_scope": "one-eligible-cosmos-free-tier-account",
+  "database_name": "seed_ops",
+  "lifecycle": "planned",
+  "owner_governance": {
+    "owner_node": "owner-pc",
+    "owner_vote_weight": 0.5,
+    "owner_input_is_first_class": true,
+    "owner_override": "authorized emergency and governance gates only"
+  },
+  "swarm_policy": {
+    "independent_model_nodes": true,
+    "shared_event_lineage": true,
+    "agents_may_propose_learning": true,
+    "agents_may_self_approve_learning": false,
+    "agents_may_deploy_to_production": false,
+    "main3_remains_authoritative": true
+  },
+  "capital_control": {
+    "currency": "USD",
+    "target_cloud_spend": 0,
+    "paid_resource_provisioning": "blocked",
+    "free_allowances_are_subscription_wide": true,
+    "budget_alerts_are_not_hard_spending_caps": true
+  },
+  "created_at": null,
+  "provisioning_status": "blocked-until-valid-azure-subscription"
+}

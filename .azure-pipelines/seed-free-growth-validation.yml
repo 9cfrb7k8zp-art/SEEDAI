@@ -1,0 +1,91 @@
+trigger: none
+pr: none
+
+stages:
+- stage: Validate_SEED_Free_Growth
+  displayName: Validate SEED free-growth package
+  jobs:
+  - deployment: Validate_Free_Growth
+    displayName: Read-only infrastructure and learning checks
+    pool:
+      name: Default
+    environment:
+      name: SEED
+      resourceType: virtualMachine
+    timeoutInMinutes: 15
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: self
+          - powershell: |
+              $ErrorActionPreference = 'Stop'
+              $root = Join-Path $env:BUILD_SOURCESDIRECTORY 'seed\azure_free_growth'
+              $infra = Join-Path $root 'infra'
+              $functions = Join-Path $root 'functions'
+
+              if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+                  throw "SEED free-growth package missing: $root"
+              }
+
+              az bicep install
+              if ($LASTEXITCODE -ne 0) {
+                  throw 'Could not install Bicep CLI for this self-hosted agent.'
+              }
+
+              $bicepFiles = @(Get-ChildItem -LiteralPath $infra -Filter '*.bicep' -File)
+              if ($bicepFiles.Count -lt 4) {
+                  throw "Expected the base, model-app, Function App and Event Grid subscription templates."
+              }
+
+              foreach ($file in $bicepFiles) {
+                  $output = Join-Path $env:TEMP ($file.BaseName + '.seed-validation.json')
+                  az bicep build --file $file.FullName --outfile $output
+                  if ($LASTEXITCODE -ne 0) {
+                      throw "Bicep validation failed: $($file.Name)"
+                  }
+                  if (-not (Test-Path -LiteralPath $output -PathType Leaf)) {
+                      throw "Bicep compiler did not create output for $($file.Name)"
+                  }
+                  Remove-Item -LiteralPath $output -Force
+                  Write-Host "PASS: Bicep compile $($file.Name)"
+              }
+
+              $pythonFiles = @(Get-ChildItem -LiteralPath $functions -Filter '*.py' -File -Recurse)
+              foreach ($file in $pythonFiles) {
+                  python -c "import ast,sys; ast.parse(open(sys.argv[1]).read())" $file.FullName
+                  if ($LASTEXITCODE -ne 0) {
+                      throw "Python syntax validation failed: $($file.Name)"
+                  }
+                  Write-Host "PASS: Python syntax $($file.Name)"
+              }
+
+              foreach ($jsonFile in @(
+                  (Join-Path $functions 'host.json'),
+                  (Join-Path $root 'eden-seed.example.json'),
+                  (Join-Path $root 'model-catalog.example.json'),
+                  (Join-Path $root 'event-schema.example.json'),
+                  (Join-Path $root 'web\staticwebapp.config.json')
+              )) {
+                  Get-Content -LiteralPath $jsonFile -Raw | ConvertFrom-Json | Out-Null
+                  Write-Host "PASS: JSON $([IO.Path]::GetFileName($jsonFile))"
+              }
+
+              foreach ($required in @(
+                  'web\index.html',
+                  'web\app.js',
+                  'web\config.js',
+                  'web\styles.css',
+                  'web\staticwebapp.config.json',
+                  'functions\SeedGrowthIngest\function_app.py',
+                  'server-api-contract.md',
+                  'README.md'
+              )) {
+                  if (-not (Test-Path -LiteralPath (Join-Path $root $required) -PathType Leaf)) {
+                      throw "Required SEED growth file missing: $required"
+                  }
+              }
+
+              Write-Host 'PASS: static web files and learning function are present.'
+              Write-Host 'PASS: no Azure resource deployment or service restart was performed.'
+            displayName: Compile Bicep and Python; verify dashboard package
