@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mira | SEED Persona</title>
+    <script type="importmap">
+      { "imports": { "@nuancelabs/js-sdk": "https://esm.sh/@nuancelabs/js-sdk@0.40.0" } }
+    </script>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101820; color: #eaf0f5; }
+      body { max-width: 1040px; margin: 1.5rem auto; padding: 0 1rem 3rem; }
+      header, section { background: #17232e; border: 1px solid #304252; border-radius: .8rem; padding: 1rem; margin: 1rem 0; }
+      h1, h2, h3 { margin-top: .25rem; }
+      label { display: block; font-weight: 600; margin: .7rem 0 .35rem; }
+      input, select { width: 100%; max-width: 30rem; padding: .65rem; border: 1px solid #526779; border-radius: .4rem; background: #0e1821; color: #f5f8fa; font: inherit; }
+      button { padding: .6rem .9rem; margin: .55rem .35rem .4rem 0; border: 1px solid #61798c; border-radius: .4rem; background: #263b4c; color: #fff; font: inherit; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: wait; }
+      nav { display: flex; flex-wrap: wrap; gap: .4rem; }
+      nav button { margin: 0; }
+      .frame-options { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .65rem; }
+      video { display: block; width: min(100%, 480px); background: #080d12; border-radius: .5rem; }
+      #perception-video { width: 100%; max-width: 480px; min-height: 180px; object-fit: cover; }
+      .mirror-feed { transform: scaleX(-1); }
+      pre, .device-list { white-space: pre-wrap; overflow-wrap: anywhere; background: #0d161e; color: #dce7ef; padding: .8rem; border-radius: .4rem; max-height: 19rem; overflow: auto; }
+      .hint { color: #b5c3ce; font-size: .92rem; }
+      .status { padding: .65rem; border-left: 3px solid #6994b5; background: #12202b; border-radius: .25rem; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .8rem; }
+      .meter { height: 12px; max-width: 30rem; background: #263541; border-radius: 1rem; overflow: hidden; }
+      .meter > div { width: 0; height: 100%; background: #66c2a5; transition: width 80ms linear; }
+      .device-item { padding: .65rem 0; border-bottom: 1px solid #304252; }
+      .tag { display: inline-block; padding: .12rem .45rem; border-radius: 1rem; background: #2d4354; font-size: .82rem; }
+      a { color: #9ed0f4; }
+      .frame-viewport { display: block; width: 100%; height: min(72vh, 760px); min-height: 420px; border: 1px solid #304252; border-radius: .5rem; background: #0d161e; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>SEED Persona</h1>
+      <p class="hint">Mira remains the stable base persona. The session display name can be changed below. Local SEED frames provide device and storage controls.</p>
+      <div id="frame-status" class="status" aria-live="polite">Loading SEED frame menu...</div>
+      <nav id="seed-frame-menu" aria-label="SEED frames"></nav>
+      <div id="seed-frame-options" class="frame-options" aria-live="polite"></div>
+    </header>
+
+    <section id="external-frame">
+      <h2>SEED embedded website / object frame</h2>
+      <p class="hint">PHP renders approved HTTP/HTTPS content as a website, document, image, video, or audio object. A site may refuse embedding through its own security headers; use the open-in-new-tab link when that happens.</p>
+      <label for="frame-url">Website or object URL</label>
+      <input id="frame-url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url" />
+      <div class="grid">
+        <div>
+          <label for="frame-title">Frame title</label>
+          <input id="frame-title" type="text" maxlength="100" value="SEED embedded content" />
+        </div>
+        <div>
+          <label for="frame-kind">Content type</label>
+          <select id="frame-kind">
+            <option value="auto">Automatic detection</option>
+            <option value="website">Whole website</option>
+            <option value="document">Document / PDF</option>
+            <option value="image">Image</option>
+            <option value="video">Video</option>
+            <option value="audio">Audio</option>
+          </select>
+        </div>
+      </div>
+      <p>
+        <button type="button" id="embed-site">Load in SEED frame</button>
+        <button type="button" id="open-site">Open in new tab</button>
+        <button type="button" id="clear-site-frame">Clear frame</button>
+      </p>
+      <iframe id="seed-frame-viewport" class="frame-viewport" title="SEED embedded content" loading="lazy" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
+      <p id="frame-embed-status" class="status" aria-live="polite">No external content loaded.</p>
+    </section>
+
+    <section id="capability-registry">
+      <h2>SEED Skills &amp; Tools Registry</h2>
+      <p class="hint">Live capability inventory from the local SEED registry. Each item distinguishes operational, connected, testing, planned, and blocked capabilities.</p>
+      <div id="capability-registry-status" class="status" aria-live="polite">Loading verified SEED capabilities...</div>
+      <div id="capability-stations" class="grid" aria-live="polite"></div>
+    </section>
+
+    <section id="overview">
+      <h2>Persona session</h2>
+      <label for="persona-name">Persona display name</label>
+      <input id="persona-name" name="persona-name" type="text" value="Mira" maxlength="32" autocomplete="off" />
+      <div class="grid">
+        <div><p class="hint">Mira avatar output</p><video id="avatar-video" autoplay playsinline width="480"></video><audio id="avatar-audio" autoplay></audio></div>
+        <div><p class="hint">Real camera / screen mirror input</p><video id="perception-video" autoplay muted playsinline></video></div>
+      </div>
+      <p>
+        <button type="button" id="start">Start</button>
+        <button type="button" id="hang-up">Hang up</button>
+        <button type="button" id="self-review">Self-review &amp; log</button>
+        <button type="button" id="read-logs">Read recent logs into Mira</button>
+      </p>
+      <h3>Conversation</h3>
+      <pre id="transcript" aria-live="polite"></pre>
+    </section>
+
+    <section id="perception">
+      <h2>SEED live vision / screen mirror</h2>
+      <p class="hint">Mira's generated avatar video is separate from real inputs. Nuance keeps its own camera track active; Camera mirror reuses that exact Nuance camera track instead of opening a second camera. Screen sharing can run alongside it using the same local SmolVLM vision relay. Nuance does not accept browser screen-share tracks directly, so fresh screen-analysis captions are automatically appended to the live conversation as quiet context after the Nuance session starts. Frames are processed one at a time; raw frames are discarded after inference.</p>
+      <div class="grid">
+        <div>
+          <label for="perception-mode">Vision input mode</label>
+          <select id="perception-mode">
+            <option value="off" selected>Off — no camera or screen capture</option>
+            <option value="camera">Camera — live camera mirror</option>
+            <option value="screen">Screen mirror — share a window or entire screen</option>
+          </select>
+          <p>
+            <button type="button" id="apply-perception-mode">Apply input mode</button>
+            <button type="button" id="enable-camera-mirror">Enable camera mirror</button>
+            <button type="button" id="enable-screen-mirror">Share screen</button>
+            <button type="button" id="stop-perception" disabled>Stop input</button>
+          </p>
+          <label for="perception-file">Send an image or text file to local AI</label>
+          <input id="perception-file" type="file" accept="image/*,.txt,.md,.csv,.json" />
+          <p id="perception-status" class="status" aria-live="polite">Vision input OFF. No camera or screen capture is active.</p>
+        </div>
+        <div>
+          <h3>AI perception observations</h3>
+          <pre id="perception-observations" aria-live="polite">No visual observations yet.</pre>
+          <button type="button" id="send-perception-to-mira" disabled>Resend recent observations to Mira</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="microphone">
+      <h2>Microphone input</h2>
+      <p class="hint">Choose the browser input device before starting. Refreshing and testing asks Windows/browser for microphone permission. The selected device is passed to the Nuance SDK.</p>
+      <label for="microphone-select">Available microphone inputs</label>
+      <select id="microphone-select">
+        <option value="">Default microphone (browser choice)</option>
+      </select>
+      <p>
+        <button type="button" id="refresh-microphones">Refresh inputs / request permission</button>
+        <button type="button" id="test-microphone">Test selected microphone</button>
+        <button type="button" id="stop-microphone-test">Stop test</button>
+      </p>
+      <div class="meter" role="meter" aria-label="Microphone input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="mic-level"></div></div>
+      <p id="mic-status" class="status" aria-live="polite">Microphone not tested yet.</p>
+    </section>
+
+    <section id="devices">
+      <h2>Windows device settings</h2>
+      <p class="hint">This inventory comes from Windows Plug and Play through the local PHP SEED frame service. Browser microphone choices are listed separately above.</p>
+      <div class="grid">
+        <div>
+          <label for="windows-device-filter">Device class</label>
+          <select id="windows-device-filter">
+            <option value="all">All supported classes</option>
+            <option value="AudioEndpoint">Audio endpoints</option>
+            <option value="Media">Media devices</option>
+            <option value="Camera">Cameras</option>
+            <option value="Bluetooth">Bluetooth</option>
+            <option value="USB">USB</option>
+          </select>
+        </div>
+        <div>
+          <label>Inventory refresh</label>
+          <button type="button" id="device-refresh">Refresh Windows device inventory</button>
+        </div>
+      </div>
+      <div id="windows-device-list" class="device-list" aria-live="polite">Windows device inventory has not been loaded.</div>
+    </section>
+
+    <section id="storage">
+      <h2>Storage and privacy</h2>
+      <p class="hint">Persona logs are protected with Windows DPAPI CurrentUser encryption on this Windows account. The G: mirror uses the same protection and is not independently portable to another Windows user or PC.</p>
+      <div id="storage-status" class="status">Checking local protection and storage...</div>
+      <p class="hint">Log excerpts are not sent to Nuance unless you choose “Read recent logs into Mira” and confirm. Raw microphone audio is not written to the local transcript log.</p>
+    </section>
+
+    <section id="logs">
+      <h2>Local self-logs</h2>
+      <p class="hint">Logs remain on C: and are mirrored to G: when available. The viewer decrypts them locally for display.</p>
+      <button type="button" id="refresh-logs">Refresh logs</button>
+      <pre id="log-view"></pre>
+    </section>
+
+    <script type="module" src="/page.js"></script>
+    <script>
+      (async function loadSeedCapabilities() {
+        const status = document.getElementById("capability-registry-status");
+        const target = document.getElementById("capability-stations");
+        const labels = { operational: "Operational", connected: "Connected", testing: "Testing", planned: "Planned", blocked: "Blocked" };
+        try {
+          const response = await fetch("/api/seed/capabilities", { cache: "no-store" });
+          if (!response.ok) throw new Error("Registry HTTP " + response.status);
+          const registry = await response.json();
+          target.replaceChildren();
+          for (const station of registry.stations || []) {
+            const card = document.createElement("article");
+            card.style.cssText = "background:#17232e;border:1px solid #304252;border-radius:.7rem;padding:1rem;min-width:0";
+            const heading = document.createElement("h3"); heading.textContent = station.name;
+            const description = document.createElement("p"); description.className = "hint"; description.textContent = station.description || "";
+            card.append(heading, description);
+            for (const capability of station.capabilities || []) {
+              const item = document.createElement("div"); item.className = "device-item";
+              const name = document.createElement("strong"); name.textContent = capability.name + " — " + (labels[capability.status] || capability.status);
+              const evidence = document.createElement("p"); evidence.className = "hint"; evidence.textContent = capability.evidence || "";
+              item.append(name, evidence); card.append(item);
+            }
+            target.append(card);
+          }
+          status.textContent = "Registry loaded · " + (registry.stations || []).length + " stations · owner approval required for production changes.";
+        } catch (error) {
+          status.textContent = "Capability registry unavailable: " + error.message;
+        }
+      })();
+    </script>
+  </body>
+</html>

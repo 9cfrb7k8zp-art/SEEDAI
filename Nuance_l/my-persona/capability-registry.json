@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0",
+  "registry_id": "seed-capability-registry",
+  "generated_at": "2026-12-07T14:00:00Z",
+  "authority": "SEED Main3 / owner governance",
+  "status_definitions": {
+    "operational": "Implemented and recently verified in the local environment",
+    "connected": "Configured to a dependency; end-to-end operation not yet verified",
+    "testing": "Build or test evidence exists; operational use not yet confirmed",
+    "planned": "Design or package exists; not deployed or connected",
+    "blocked": "Cannot currently run because a documented dependency or authorization is missing"
+  },
+  "stations": [
+    {
+      "station_id": "seed-interaction-station",
+      "name": "SEED Interaction Station",
+      "description": "User interaction, voice, vision, devices, and embedded PHP frames.",
+      "capabilities": [
+        {
+          "skill_id": "nuance-persona-ui",
+          "name": "Mira persona interface",
+          "status": "operational",
+          "evidence": "Local Node page and session-token broker exist; Nuance session requires provider credits."
+        },
+        {
+          "skill_id": "php-dynamic-frames",
+          "name": "PHP dynamic frames",
+          "status": "connected",
+          "evidence": "PHP frame service supports websites and media objects; external sites may block embedding."
+        },
+        {
+          "skill_id": "microphone-input",
+          "name": "Microphone selection and test",
+          "status": "testing",
+          "evidence": "Browser microphone controls implemented; live provider session not verified in this check."
+        },
+        {
+          "skill_id": "camera-screen-perception",
+          "name": "Camera and screen perception",
+          "status": "testing",
+          "evidence": "Camera/screen input integration exists; simultaneous live capture and model receipt need revalidation."
+        },
+        {
+          "skill_id": "windows-device-inventory",
+          "name": "Windows device inventory",
+          "status": "connected",
+          "evidence": "PHP device inventory integration exists; current inventory not refreshed in this check."
+        }
+      ]
+    },
+    {
+      "station_id": "seed-development-station",
+      "name": "SEED Development Station",
+      "description": "Source control, module development, model integration, Azure and learning workflows.",
+      "capabilities": [
+        {
+          "skill_id": "azure-devops-source-control",
+          "name": "Azure DevOps source control",
+          "status": "connected",
+          "evidence": "Local repository is on integration branch; working tree contains extensive pre-existing modifications."
+        },
+        {
+          "skill_id": "azure-free-growth-package",
+          "name": "Azure free-growth infrastructure package",
+          "status": "testing",
+          "evidence": "Bicep templates compile; Azure resources are not provisioned."
+        },
+        {
+          "skill_id": "azure-model-adapters",
+          "name": "Independent model adapter containers",
+          "status": "planned",
+          "evidence": "Reusable Container Apps template exists; no reviewed image or app deployed."
+        },
+        {
+          "skill_id": "seed-learning-functions",
+          "name": "SEED learning ingestion",
+          "status": "planned",
+          "evidence": "Azure Functions source package exists; host storage and Function App are not connected."
+        }
+      ]
+    },
+    {
+      "station_id": "seed-testing-station",
+      "name": "SEED Testing Station",
+      "description": "Syntax checks, infrastructure validation, diagnostics, and release gates.",
+      "capabilities": [
+        {
+          "skill_id": "bicep-validation",
+          "name": "Azure Bicep compilation",
+          "status": "testing",
+          "evidence": "All four infrastructure templates compiled locally; non-fatal linter warnings remain."
+        },
+        {
+          "skill_id": "learning-function-syntax",
+          "name": "Learning function syntax validation",
+          "status": "testing",
+          "evidence": "Python AST syntax validation passed."
+        },
+        {
+          "skill_id": "growth-package-json",
+          "name": "Growth package JSON validation",
+          "status": "testing",
+          "evidence": "Example manifests and Static Web Apps configuration parsed successfully."
+        },
+        {
+          "skill_id": "azure-pipeline-validation",
+          "name": "Azure pipeline execution",
+          "status": "blocked",
+          "evidence": "Local validation passed; remote pipeline permission and successful self-hosted run not verified."
+        }
+      ]
+    }
+  ],
+  "governance": {
+    "owner_input_enabled": false,
+    "owner_approval_required": true,
+    "production_changes_require_explicit_approval": true,
+    "model_self_approval_allowed": false
+  },
+  "cloud": {
+    "subscription_authenticated": true,
+    "resources_provisioned": false,
+    "cosmos": "not deployed",
+    "event_grid": "not deployed",
+    "static_web_app": "not deployed",
+    "functions": "not deployed",
+    "container_apps": "not deployed"
+  }
+}
