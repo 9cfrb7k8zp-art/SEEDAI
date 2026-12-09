@@ -1,0 +1,61 @@
+name: SEED validation
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+      - "integration/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seed-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static-validation:
+    name: Python syntax and SEED architecture checks
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python sources
+        run: python -m compileall -q main3.py seed seed_init_full.py
+
+      - name: Verify authoritative runtime components
+        shell: pwsh
+        run: |
+          $required = @(
+            "main3.py",
+            "seed/core/qbit/command_qbit.py",
+            "seed/core/qbit/qbit.py",
+            "seed/core/dialers/qbit_dialer.py",
+            "seed/core/dialers/computebrain.py",
+            "seed/core/dialers/transformerbrain.py",
+            "seed/core/track_id_manager.py",
+            "seed/core/track_system.py",
+            "seed/core/intent_engine.py"
+          )
+
+          $missing = @($required | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) })
+          if ($missing.Count -gt 0) {
+            $missing | ForEach-Object { Write-Error "Missing required SEED component: $_" }
+            throw "SEED architecture validation failed."
+          }
+
+          Write-Host "PASS: all required Main3, Qbit, cognition, and Track components exist."
+
+      - name: Check whitespace and patch integrity
+        run: git diff --check
