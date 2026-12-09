@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>SEED Eden — Free Growth Control</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">SEED SWARM CONTROL PLANE</p>
+      <h1>Eden <span>Free Growth</span></h1>
+    </div>
+    <div class="connection" id="connectionState" role="status">Server connection pending</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <h2>One control plane. Independent model nodes.</h2>
+        <p>Track model identity, event lineage, learning proposals, resource use and owner decisions. Main3 and the SEED server remain authoritative.</p>
+      </div>
+      <div class="owner-mark">
+        <strong>OWNER INPUT</strong>
+        <span>Priority · Direction · Approval</span>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Eden resource overview">
+      <article class="metric"><span>Eden registry</span><strong id="edenCount">—</strong><small>Logical Eden identities</small></article>
+      <article class="metric"><span>Model nodes</span><strong id="modelCount">—</strong><small>Registered model identities</small></article>
+      <article class="metric"><span>Growth events</span><strong id="eventCount">—</strong><small>Persisted event records</small></article>
+      <article class="metric"><span>Learning proposals</span><strong id="proposalCount">—</strong><small>Awaiting authorized review</small></article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div><p class="eyebrow">SWARM MAP</p><h2>Model and container placement</h2></div>
+        <span class="pill">Scale to zero</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Model ID</th><th>Eden</th><th>Container</th><th>Health</th><th>Last event</th></tr></thead>
+          <tbody id="modelRows"><tr><td colspan="5" class="empty">Waiting for SEED server registry data.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="two-col">
+      <article class="panel">
+        <p class="eyebrow">LEARNING LOOP</p>
+        <h2>Evidence to approved lesson</h2>
+        <ol class="steps">
+          <li><b>Observe</b><span>Runtime, tests, model outcomes and resource signals</span></li>
+          <li><b>Route</b><span>Event Grid assigns the event to the learning function</span></li>
+          <li><b>Record</b><span>Cosmos stores evidence and lineage</span></li>
+          <li><b>Review</b><span>Candidate lesson waits for owner/governance approval</span></li>
+        </ol>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">EDEN CONTROL & CAPITAL</p>
+        <h2>Free allowance ledger</h2>
+        <div class="ledger-row"><span>Cosmos storage</span><strong id="cosmosUsage">0 / 25 GB</strong></div>
+        <div class="bar"><i id="cosmosBar"></i></div>
+        <div class="ledger-row"><span>Cosmos throughput</span><strong id="ruUsage">1,000 RU/s shared</strong></div>
+        <div class="ledger-row"><span>Container Apps</span><strong id="containerUsage">Scale-to-zero</strong></div>
+        <div class="ledger-row"><span>Monthly cloud cost</span><strong id="costUsage">Not yet connected</strong></div>
+        <p class="note">Free grants are subscription-wide. This ledger must be reconciled against Azure Cost Management; budget alerts are not spending caps.</p>
+      </article>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">OWNER INPUT</p>
+      <h2>SEED direction and priorities</h2>
+      <p class="muted">Owner directives are stored through the authenticated SEED server, not in browser storage or direct Cosmos credentials.</p>
+      <textarea id="ownerInput" rows="3" placeholder="Owner direction is available after the SEED server API is connected." disabled></textarea>
+      <button id="submitOwnerInput" disabled>Submit owner direction</button>
+      <p id="ownerInputStatus" class="note">Owner input endpoint not connected.</p>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">EVENT TRACE</p>
+      <h2>Recent swarm activity</h2>
+      <div id="eventRows" class="events"><p class="empty">Waiting for event records.</p></div>
+    </section>
+  </main>
+
+  <footer>SEED · Eden Control · Owner-governed learning · Local-first continuity</footer>
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

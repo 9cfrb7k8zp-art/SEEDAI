@@ -1,0 +1,51 @@
+trigger: none
+pr: none
+
+stages:
+- stage: SEED_Agent_Validation
+  displayName: SEED agent read-only validation
+  jobs:
+  - deployment: Validate_SEED_Agent
+    displayName: Validate SEED owner PC agent
+    pool:
+      name: Default
+    environment:
+      name: SEED
+      resourceType: virtualMachine
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: none
+          - powershell: |
+              $ErrorActionPreference = 'Stop'
+              $failures = [System.Collections.Generic.List[string]]::new()
+
+              Write-Host "Agent: $env:AGENT_NAME"
+              Write-Host "Machine: $env:COMPUTERNAME"
+              Write-Host "Branch: $env:BUILD_SOURCEBRANCH"
+              Write-Host "Commit: $env:BUILD_SOURCEVERSION"
+
+              if (-not (Test-Path -LiteralPath 'C:\SEED_ROOT' -PathType Container)) {
+                  $failures.Add('SEED_ROOT directory is missing.')
+              } else {
+                  Write-Host 'PASS: C:\SEED_ROOT exists.'
+              }
+
+              foreach ($port in @(8767, 8768)) {
+                  $listeners = @(Get-NetTCPConnection -State Listen -LocalPort $port -ErrorAction SilentlyContinue)
+                  if ($listeners.Count -gt 0) {
+                      $owners = ($listeners | Select-Object -ExpandProperty OwningProcess -Unique) -join ','
+                      Write-Host "PASS: localhost port $port is listening (PID(s): $owners)."
+                  } else {
+                      $failures.Add("Required localhost port $port is not listening.")
+                  }
+              }
+
+              if ($failures.Count -gt 0) {
+                  foreach ($failure in $failures) { Write-Error $failure }
+                  throw "SEED validation failed with $($failures.Count) failed check(s)."
+              }
+
+              Write-Host 'PASS: all SEED agent validation checks completed.'
+            displayName: Read-only SEED host and service checks

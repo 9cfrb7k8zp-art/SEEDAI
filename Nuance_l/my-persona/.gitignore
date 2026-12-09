@@ -1,0 +1,6 @@
+# Nuance Labs local credentials and persona runtime data
+.env
+*.env
+*.env.*
+*.jsonl
+logs/

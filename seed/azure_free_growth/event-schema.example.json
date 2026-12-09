@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seed.invalid/schemas/seed-growth-event-v1.json",
+  "title": "SEED CloudEvent envelope",
+  "type": "object",
+  "required": ["specversion", "id", "source", "type", "time", "data"],
+  "properties": {
+    "specversion": { "type": "string", "const": "1.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "source": { "type": "string", "minLength": 1 },
+    "type": { "type": "string", "minLength": 1 },
+    "time": { "type": "string", "format": "date-time" },
+    "subject": { "type": "string" },
+    "data": {
+      "type": "object",
+      "required": [
+        "eden_id",
+        "node_id",
+        "agent_id",
+        "model_id",
+        "trace_id",
+        "correlation_id",
+        "status"
+      ],
+      "properties": {
+        "eden_id": { "type": "string" },
+        "node_id": { "type": "string" },
+        "agent_id": { "type": "string" },
+        "model_id": { "type": "string" },
+        "container_app_id": { "type": "string" },
+        "pipeline_run_id": { "type": "string" },
+        "trace_id": { "type": "string" },
+        "correlation_id": { "type": "string" },
+        "parent_event_id": { "type": "string" },
+        "status": { "type": "string" },
+        "resource_usage": { "type": "object" },
+        "lesson_candidate": {},
+        "data": { "type": "object" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
