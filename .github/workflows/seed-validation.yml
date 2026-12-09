@@ -34,6 +34,9 @@ jobs:
       - name: Compile Python sources
         run: python -m compileall -q main3.py seed seed_init_full.py
 
+      - name: Smoke test SEED import boundaries
+        run: python tests/seed_import_smoke.py
+
       - name: Verify authoritative runtime components
         shell: pwsh
         run: |

@@ -84,7 +84,7 @@ from queue import Empty
 from seed.core.utils import generate_device_id
 from seed.core.channel_id import (
     ChannelID,
-    generate_hpi_agent_track,
+    generate_track_id,
 )
 from seed.core.handshake_protocol import (
     HandshakePacket,
@@ -137,14 +137,7 @@ def generate_track(
     )
 
     try:
-        return generate_hpi_agent_track(
-            channel=channel,
-            agent_index=1,
-            parent_id=parent_id,
-            priority=priority_value,
-            metadata=metadata,
-            overlay=overlay,
-        )
+        return generate_track_id(channel=channel)
 
     except Exception:
         if TrackIDManager is not None:
