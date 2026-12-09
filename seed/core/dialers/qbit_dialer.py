@@ -194,7 +194,11 @@ from seed.security.delegated_permission_system import (
 # ORACLE
 # ----------------------------------------------------------
 
-from Oracle.oracle_tools import attach as attach_oracle
+def attach_oracle(seedcore):
+    # Defer Oracle package initialization until the runtime explicitly
+    # attaches Oracle during QbitDialer construction.
+    from Oracle.oracle_tools import attach
+    return attach(seedcore)
 
 import logging
 

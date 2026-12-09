@@ -32,10 +32,10 @@ jobs:
           python-version: "3.12"
 
       - name: Compile Python sources
-        run: python -m compileall -q main3.py seed seed_init_full.py
+        run: python -m compileall -q main3.py seed seed_init_full.py SRegistry Oracle tests
 
-      - name: Install handshake import dependency
-        run: python -m pip install --disable-pip-version-check "cryptography==46.0.3"
+      - name: Install SEED import dependencies
+        run: python -m pip install --disable-pip-version-check "cryptography==46.0.3" "psutil>=7,<8"
 
       - name: Smoke test SEED import boundaries
         run: python tests/seed_import_smoke.py
