@@ -1,4 +1,3 @@
-```python
 # ==========================================================
 # FILE: seed_handshake_manager.py
 # PATH: SEED_ROOT/seed/core/seed_handshake_manager.py
@@ -545,11 +544,7 @@ class SEEDHandshakeManager:
     # ==========================================================
 
     def stop(self):
-        """
-        Stop handshake RX processing.
-
-        Shutdown always wins.
-        """
+        # Stop handshake RX processing. Shutdown always wins.
 
         self.running = False
 
@@ -598,11 +593,7 @@ class SEEDHandshakeManager:
     # ==========================================================
 
     def _send_frame(self, frame):
-        """
-        Safe modem transmit wrapper.
-
-        Supports tx() or send().
-        """
+        # Safe modem transmit wrapper supporting tx() or send().
 
         if self.modem is None:
 
@@ -802,9 +793,7 @@ class SEEDHandshakeManager:
     # ==========================================================
 
     def send_ack(self, target_id):
-        """
-        Acknowledge a discovered device.
-        """
+        # Acknowledge a discovered device.
 
         track = self._create_handshake_track(
             "ACK",

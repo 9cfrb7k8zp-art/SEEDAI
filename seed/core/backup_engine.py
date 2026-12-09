@@ -1,4 +1,4 @@
-# ==========================================================
+﻿# ==========================================================
 # FILE: backup_engine.py
 # PATH: SEED_ROOT/core/backup_engine.py
 # MODULE TRACK ID: B-1
@@ -93,177 +93,177 @@ class SEEDBackupEngine:
 
         logger.info("[SEEDBackupEngine] Initialized")
 
-	# ----------------------------
-	# Save system snapshot
-	# ----------------------------
-	def save_state(self, tick=None, state_data=None, channel="CORE"):
-		tick_id = tick or int(time.time())
-		snapshot_file = self.layers["local"] / f"snapshot_{tick_id}.json"
+    # ----------------------------
+    # Save system snapshot
+    # ----------------------------
+    def save_state(self, tick=None, state_data=None, channel="CORE"):
+        tick_id = tick or int(time.time())
+        snapshot_file = self.layers["local"] / f"snapshot_{tick_id}.json"
 
-		# --------------------------------------------------
-		# TRACK CONTEXT
-		# --------------------------------------------------
-		#
-		# TrackSystem owns TrackContext state.
-		# BackupEngine only reads the current lineage.
-		#
-		try:
-			track_context = TrackContext.snapshot()
-		except Exception as exc:
-			logger.debug(
-				"[BACKUP] TrackContext snapshot unavailable: %s",
-				exc,
-			)
-			track_context = {
-				"track_id": TrackContext.current(),
-				"parent_id": TrackContext.get_parent(),
-				"stack": TrackContext.get_stack(),
-			}
+        # --------------------------------------------------
+        # TRACK CONTEXT
+        # --------------------------------------------------
+        #
+        # TrackSystem owns TrackContext state.
+        # BackupEngine only reads the current lineage.
+        #
+        try:
+            track_context = TrackContext.snapshot()
+        except Exception as exc:
+            logger.debug(
+                "[BACKUP] TrackContext snapshot unavailable: %s",
+                exc,
+            )
+            track_context = {
+                "track_id": TrackContext.current(),
+                "parent_id": TrackContext.get_parent(),
+                "stack": TrackContext.get_stack(),
+            }
 
-		snapshot = TrackedData(
-			payload={
-				"tick": tick_id,
-				"timestamp": time.time(),
-				"state_data": state_data or {
-					"memory": {
-						"short_term": getattr(
-							self.memory,
-							"short_term",
-							[],
-						),
-						"long_term": getattr(
-							self.memory,
-							"long_term",
-							[],
-						),
-					},
-					"analytics": getattr(
-						self.analytics,
-						"metrics",
-						{},
-					),
-					"audit": getattr(
-						self.memory,
-						"audit_log",
-						[],
-					),
-				},
+        snapshot = TrackedData(
+            payload={
+                "tick": tick_id,
+                "timestamp": time.time(),
+                "state_data": state_data or {
+                    "memory": {
+                        "short_term": getattr(
+                            self.memory,
+                            "short_term",
+                            [],
+                        ),
+                        "long_term": getattr(
+                            self.memory,
+                            "long_term",
+                            [],
+                        ),
+                    },
+                    "analytics": getattr(
+                        self.analytics,
+                        "metrics",
+                        {},
+                    ),
+                    "audit": getattr(
+                        self.memory,
+                        "audit_log",
+                        [],
+                    ),
+                },
 
-				# --------------------------------------------------
-				# Canonical L4 TrackContext snapshot.
-				# DO NOT access TrackContext._stack directly.
-				# --------------------------------------------------
-				"track_context": track_context,
+                # --------------------------------------------------
+                # Canonical L4 TrackContext snapshot.
+                # DO NOT access TrackContext._stack directly.
+                # --------------------------------------------------
+                "track_context": track_context,
 
-				"channel": channel,
-			},
-			source_id="SEEDBackupEngine",
-			channel=channel,
-		)
+                "channel": channel,
+            },
+            source_id="SEEDBackupEngine",
+            channel=channel,
+        )
 
-		with self._lock:
-			try:
-				with snapshot_file.open(
-					"w",
-					encoding="utf-8",
-				) as f:
-					json.dump(
-						snapshot.payload,
-						f,
-						indent=2,
-						default=str,
-					)
+        with self._lock:
+            try:
+                with snapshot_file.open(
+                    "w",
+                    encoding="utf-8",
+                ) as f:
+                    json.dump(
+                        snapshot.payload,
+                        f,
+                        indent=2,
+                        default=str,
+                    )
 
-				self.snapshots.append(
-					snapshot_file
-				)
+                self.snapshots.append(
+                    snapshot_file
+                )
 
-				# --------------------------------------------------
-				# Track backup event only when a TrackID exists.
-				#
-				# TrackContext.write() requires:
-				#     write(key, value)
-				#
-				# BackupEngine must NOT create a TrackID.
-				# TrackSystem owns that authority.
-				# --------------------------------------------------
-				current_track_id = TrackContext.current()
+                # --------------------------------------------------
+                # Track backup event only when a TrackID exists.
+                #
+                # TrackContext.write() requires:
+                #     write(key, value)
+                #
+                # BackupEngine must NOT create a TrackID.
+                # TrackSystem owns that authority.
+                # --------------------------------------------------
+                current_track_id = TrackContext.current()
 
-				if current_track_id:
-					TrackContext.write(
-						"backup",
-						{
-							"tick": tick_id,
-							"snapshot": str(
-								snapshot_file
-							),
-							"channel": channel,
-							"timestamp": time.time(),
-						},
-					)
+                if current_track_id:
+                    TrackContext.write(
+                        "backup",
+                        {
+                            "tick": tick_id,
+                            "snapshot": str(
+                                snapshot_file
+                            ),
+                            "channel": channel,
+                            "timestamp": time.time(),
+                        },
+                    )
 
-					TrackContext.write_meta(
-						"source",
-						"SEEDBackupEngine",
-					)
+                    TrackContext.write_meta(
+                        "source",
+                        "SEEDBackupEngine",
+                    )
 
-					TrackContext.write_meta(
-						"channel",
-						channel,
-					)
+                    TrackContext.write_meta(
+                        "channel",
+                        channel,
+                    )
 
-				else:
-					logger.debug(
-						"[BACKUP] No active TrackID | "
-						"snapshot=%s",
-						snapshot_file.name,
-					)
+                else:
+                    logger.debug(
+                        "[BACKUP] No active TrackID | "
+                        "snapshot=%s",
+                        snapshot_file.name,
+                    )
 
-				# --------------------------------------------------
-				# Limit snapshots
-				# --------------------------------------------------
-				if len(self.snapshots) > self.max_snapshots:
-					old_snapshot = self.snapshots.pop(0)
+                # --------------------------------------------------
+                # Limit snapshots
+                # --------------------------------------------------
+                if len(self.snapshots) > self.max_snapshots:
+                    old_snapshot = self.snapshots.pop(0)
 
-					if old_snapshot.exists():
-						old_snapshot.unlink()
+                    if old_snapshot.exists():
+                        old_snapshot.unlink()
 
-				# --------------------------------------------------
-				# EventBus notification
-				# --------------------------------------------------
-				if self.event_bus:
-					self.event_bus.publish(
-						"BACKUP_SAVED",
-						payload=snapshot.payload,
-					)
+                # --------------------------------------------------
+                # EventBus notification
+                # --------------------------------------------------
+                if self.event_bus:
+                    self.event_bus.publish(
+                        "BACKUP_SAVED",
+                        payload=snapshot.payload,
+                    )
 
-				logger.info(
-					"[BACKUP] Snapshot saved | "
-					"tick=%s | track=%s",
-					tick_id,
-					current_track_id,
-				)
+                logger.info(
+                    "[BACKUP] Snapshot saved | "
+                    "tick=%s | track=%s",
+                    tick_id,
+                    current_track_id,
+                )
 
-				return snapshot_file
+                return snapshot_file
 
-			except Exception as e:
-				logger.error(
-					"[BACKUP] Failed to save snapshot %s: %s",
-					tick_id,
-					e,
-				)
+            except Exception as e:
+                logger.error(
+                    "[BACKUP] Failed to save snapshot %s: %s",
+                    tick_id,
+                    e,
+                )
 
-				if self.event_bus:
-					self.event_bus.publish(
-						SYSTEM_WARNING,
-						payload={
-							"source": "SEEDBackupEngine",
-							"error": str(e),
-							"tick": tick_id,
-						},
-					)
+                if self.event_bus:
+                    self.event_bus.publish(
+                        SYSTEM_WARNING,
+                        payload={
+                            "source": "SEEDBackupEngine",
+                            "error": str(e),
+                            "tick": tick_id,
+                        },
+                    )
 
-				return None
+                return None
 
     # ----------------------------
     # Restore last snapshot
@@ -431,84 +431,117 @@ class SEEDBackupEngine:
         patch_code = "\n".join(reasoning_comments) + "\n\n" + "\n".join(fix_lines)
         return patch_code
 
-	# ----------------------------
-	# Async inbox watcher
-	# ----------------------------
-	async def start_inbox_loop(self, interval=1.0):
-		if self._loop_running:
-			return
+    # ----------------------------
+    # Async inbox watcher
+    # ----------------------------
+    async def start_inbox_loop(self, interval=1.0):
+        if self._loop_running:
+            return
 
-		self._loop_running = True
+        self._loop_running = True
 
-		logger.info(
-			"[SEEDBackupEngine] Starting async inbox loop"
-		)
+        logger.info(
+            "[SEEDBackupEngine] Starting async inbox loop"
+        )
 
-		try:
-			while self._loop_running:
+        try:
+            while self._loop_running:
 
-				try:
-					await asyncio.to_thread(
-						self.process_inbox
-					)
+                try:
+                    await asyncio.to_thread(
+                        self.process_inbox
+                    )
 
-				except Exception as exc:
+                except Exception as exc:
 
-					logger.error(
-						"[SEEDBackupEngine] "
-						"Inbox loop error: %s",
-						exc,
-					)
+                    logger.error(
+                        "[SEEDBackupEngine] "
+                        "Inbox loop error: %s",
+                        exc,
+                    )
 
-					# EventBus is optional during startup/shutdown.
-					try:
-						if self.event_bus:
-							self.event_bus.publish(
-								SYSTEM_WARNING,
-								payload={
-									"source": "BackupEngine",
-									"error": str(exc),
-								},
-							)
-					except Exception as bus_exc:
-						logger.debug(
-							"[SEEDBackupEngine] "
-							"Warning publish skipped: %s",
-							bus_exc,
-						)
+                    # EventBus is optional during startup/shutdown.
+                    try:
+                        if self.event_bus:
+                            self.event_bus.publish(
+                                SYSTEM_WARNING,
+                                payload={
+                                    "source": "BackupEngine",
+                                    "error": str(exc),
+                                },
+                            )
+                    except Exception as bus_exc:
+                        logger.debug(
+                            "[SEEDBackupEngine] "
+                            "Warning publish skipped: %s",
+                            bus_exc,
+                        )
 
-				# Do not sleep again after shutdown.
-				if not self._loop_running:
-					break
+                # Do not sleep again after shutdown.
+                if not self._loop_running:
+                    break
 
-				try:
-					await asyncio.sleep(
-						max(0.05, float(interval))
-					)
-				except asyncio.CancelledError:
-					logger.info(
-						"[SEEDBackupEngine] "
-						"Inbox loop cancelled"
-					)
-					break
+                try:
+                    await asyncio.sleep(
+                        max(0.05, float(interval))
+                    )
+                except asyncio.CancelledError:
+                    logger.info(
+                        "[SEEDBackupEngine] "
+                        "Inbox loop cancelled"
+                    )
+                    break
 
-		finally:
-			self._loop_running = False
+        finally:
+            self._loop_running = False
 
-			logger.info(
-				"[SEEDBackupEngine] "
-				"Inbox loop offline"
-			)
+            logger.info(
+                "[SEEDBackupEngine] "
+                "Inbox loop offline"
+            )
 
-	# ----------------------------
-	# Stop async inbox watcher
-	# ----------------------------
-	def stop_inbox_loop(self):
-		if not self._loop_running:
-			return
+    # ----------------------------
+    # Stop async inbox watcher
+    # ----------------------------
+    def stop_inbox_loop(self):
+        if not self._loop_running:
+            return
 
-		self._loop_running = False
+        self._loop_running = False
 
-		logger.info(
-			"[SEEDBackupEngine] Stopping async inbox loop"
-		)
+        logger.info(
+            "[SEEDBackupEngine] Stopping async inbox loop"
+        )
+    # Local G-drive backup and staged recovery bridge.
+    # Qwen supplies review only; deterministic manager enforces file operations.
+    def local_backup_status(self):
+        try:
+            from seed.core.backup_recovery_agent import BackupRecoveryAgent
+            return BackupRecoveryAgent().status()
+        except Exception as exc:
+            return {"status": "UNAVAILABLE", "error": str(exc)}
+
+    def run_local_backup(self):
+        try:
+            from seed.core.backup_recovery_agent import BackupRecoveryAgent
+            return BackupRecoveryAgent().backup()
+        except Exception as exc:
+            return {"status": "FAILED", "error": str(exc)}
+
+    def verify_local_backup(self, snapshot):
+        try:
+            from seed.core.backup_recovery_agent import BackupRecoveryAgent
+            from pathlib import Path
+            return BackupRecoveryAgent().verify(Path(snapshot))
+        except Exception as exc:
+            return {"status": "FAILED", "error": str(exc)}
+
+    def restore_local_backup_to_stage(self, snapshot, target, *, approved=False):
+        try:
+            from seed.core.backup_recovery_agent import BackupRecoveryAgent
+            from pathlib import Path
+            return BackupRecoveryAgent().restore_to_stage(
+                Path(snapshot), Path(target), confirm=bool(approved)
+            )
+        except Exception as exc:
+            return {"status": "BLOCKED", "error": str(exc)}
